@@ -15,7 +15,7 @@ responsive.
 | 5 | Tasks with dependencies | `async` / `await` graph | `async let` chains |
 | 6 | Timeout | `withTimeoutOrNull` | throwing `TaskGroup` racing a timer |
 | 7 | One task fails | `coroutineScope` cancels siblings | throwing `TaskGroup` cancels siblings |
-| 8 | Shared counter: race vs synchronized | `Mutex` | `actor` |
+| 8 | Shared counter: race vs synchronized | `synchronized(lock)` (start gate, 4 × 200,000) | `actor` (4 × 50,000) |
 
 Tasks: **Download image** 1.2 s, **Fetch profile JSON** 0.8 s, **Query database** 1.0 s,
 **Compress logs** 0.6 s (sum 3.6 s, longest 1.2 s). Mode 5 adds Resize (needs Download), Parse

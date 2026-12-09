@@ -1,6 +1,7 @@
 package com.example.taskrunner
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -8,8 +9,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Collections
@@ -47,7 +46,7 @@ enum class RunMode(val title: String, val explanation: String) {
     FAILURE("7. Async with a failing task",
         "Task 3 fails at 0.5 s: structured concurrency cancels its siblings and reports the error."),
     RACE("8. Shared counter: race vs synchronized",
-        "4 threads increment one counter: without synchronization updates are lost; with a Mutex it is exact.")
+        "4 threads increment one counter at the same time: without synchronization updates are lost; with a lock it is exact.")
 }
 
 data class RunResult(
@@ -86,7 +85,7 @@ class TaskEngine(
 
         const val TIMEOUT_MS = 900L
         const val RACE_WORKERS = 4
-        const val RACE_INCREMENTS = 50_000
+        const val RACE_INCREMENTS = 200_000
     }
 
     private fun now() = System.nanoTime() / 1_000_000
@@ -205,32 +204,41 @@ class TaskEngine(
             "caught: $error; siblings cancelled: ${rec.sorted().count { it.status == TaskStatus.CANCELLED }}")
     }
 
-    /** Mode 8: the same increment loop without and with synchronization. */
+    /**
+     * Mode 8: the same increment loop without and with synchronization.
+     * A start gate releases all workers at the same moment, so their loops really overlap.
+     */
     suspend fun runRace(): RunResult {
         val rec = Recorder(now())
         val expected = RACE_WORKERS * RACE_INCREMENTS
 
         var unsafeCounter = 0                     // shared, unprotected
+        val gate1 = CompletableDeferred<Unit>()
         withContext(cpu) {
-            (1..RACE_WORKERS).map { w ->
+            repeat(RACE_WORKERS) { i ->
                 launch {
+                    gate1.await()
                     val start = now()
                     repeat(RACE_INCREMENTS) { unsafeCounter++ }     // read-modify-write: NOT atomic
-                    rec.add(TaskSpec("U$w", "Unsynchronized worker $w", 0), start, now(), threadName(), TaskStatus.DONE)
+                    rec.add(TaskSpec("U${i + 1}", "Unsynchronized worker ${i + 1}", 0), start, now(), threadName(), TaskStatus.DONE)
                 }
             }
+            gate1.complete(Unit)
         }
 
         var safeCounter = 0
-        val mutex = Mutex()
+        val lock = Any()
+        val gate2 = CompletableDeferred<Unit>()
         withContext(cpu) {
-            (1..RACE_WORKERS).map { w ->
+            repeat(RACE_WORKERS) { i ->
                 launch {
+                    gate2.await()
                     val start = now()
-                    repeat(RACE_INCREMENTS) { mutex.withLock { safeCounter++ } }
-                    rec.add(TaskSpec("S$w", "Synchronized worker $w (Mutex)", 0), start, now(), threadName(), TaskStatus.DONE)
+                    repeat(RACE_INCREMENTS) { synchronized(lock) { safeCounter++ } }   // one thread at a time
+                    rec.add(TaskSpec("S${i + 1}", "Synchronized worker ${i + 1} (lock)", 0), start, now(), threadName(), TaskStatus.DONE)
                 }
             }
+            gate2.complete(Unit)
         }
         return RunResult(RunMode.RACE, now() - rec.t0, 0, rec.sorted(),
             "expected $expected | unsynchronized = $unsafeCounter (lost ${expected - unsafeCounter}) | synchronized = $safeCounter")
