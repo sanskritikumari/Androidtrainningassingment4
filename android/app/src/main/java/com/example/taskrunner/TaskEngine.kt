@@ -99,7 +99,11 @@ class TaskEngine(
         fun sorted() = synchronized(records) { records.sortedBy { it.startMs } }
     }
 
-    private fun threadName() = Thread.currentThread().name
+    /**
+     * Real thread name. In debug mode (e.g. JVM tests run with -ea) kotlinx.coroutines appends
+     * " @coroutine#N" to the name, which would make one thread look like several.
+     */
+    private fun threadName() = Thread.currentThread().name.substringBefore(" @coroutine")
 
     /** BLOCKING work: occupies the current thread for the whole duration. */
     private fun blockingWork(spec: TaskSpec, rec: Recorder) {

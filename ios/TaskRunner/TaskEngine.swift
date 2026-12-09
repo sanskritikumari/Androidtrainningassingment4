@@ -138,6 +138,9 @@ final class TaskEngine: @unchecked Sendable {
     }
 
     /// NON-BLOCKING work: suspends, freeing the thread for other tasks meanwhile.
+    /// @MainActor matters: a NON-isolated async function called from main-actor code runs on the
+    /// cooperative thread pool (SE-0338), so without it the "one thread" demo would use several.
+    @MainActor
     private func suspendingWork(_ spec: TaskSpec, _ rec: Recorder) async throws {
         let start = Recorder.nowMs()
         let thread = currentThreadName()
