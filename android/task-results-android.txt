@@ -1,0 +1,47 @@
+MODE SYNC_MAIN | total=3614ms | sum=3600ms | speedup=1.00 | heartbeat=0/36 | uiResponsive=false | 
+    T1 Download image                         0 →  1200 ms  DONE      thread=main
+    T2 Fetch profile JSON                  1213 →  2013 ms  DONE      thread=main
+    T3 Query database                      2013 →  3013 ms  DONE      thread=main
+    T4 Compress logs                       3013 →  3613 ms  DONE      thread=main
+MODE SYNC_BACKGROUND | total=3602ms | sum=3600ms | speedup=1.00 | heartbeat=36/36 | uiResponsive=true | 
+    T1 Download image                         0 →  1201 ms  DONE      thread=DefaultDispatcher-worker-1
+    T2 Fetch profile JSON                  1201 →  2001 ms  DONE      thread=DefaultDispatcher-worker-1
+    T3 Query database                      2001 →  3001 ms  DONE      thread=DefaultDispatcher-worker-1
+    T4 Compress logs                       3001 →  3602 ms  DONE      thread=DefaultDispatcher-worker-1
+MODE ASYNC_THREADS | total=1202ms | sum=3600ms | speedup=3.00 | heartbeat=12/12 | uiResponsive=true | threads used: 4
+    T1 Download image                         1 →  1201 ms  DONE      thread=DefaultDispatcher-worker-1
+    T4 Compress logs                          3 →   603 ms  DONE      thread=DefaultDispatcher-worker-5
+    T2 Fetch profile JSON                     3 →   803 ms  DONE      thread=DefaultDispatcher-worker-2
+    T3 Query database                         3 →  1003 ms  DONE      thread=DefaultDispatcher-worker-3
+MODE ASYNC_COROUTINES | total=1252ms | sum=3600ms | speedup=2.88 | heartbeat=12/12 | uiResponsive=true | threads used: 1
+    T1 Download image                        50 →  1252 ms  DONE      thread=main
+    T4 Compress logs                         51 →   652 ms  DONE      thread=main
+    T2 Fetch profile JSON                    51 →   852 ms  DONE      thread=main
+    T3 Query database                        51 →  1052 ms  DONE      thread=main
+MODE DEPENDENCIES | total=1910ms | sum=4600ms | speedup=2.41 | heartbeat=19/19 | uiResponsive=true | critical path T1→T5→T7 = 1900 ms
+    T2 Fetch profile JSON                     1 →   802 ms  DONE      thread=main
+    T1 Download image                         1 →  1202 ms  DONE      thread=main
+    T4 Compress logs                          2 →   603 ms  DONE      thread=main
+    T3 Query database                         2 →  1003 ms  DONE      thread=main
+    T6 Parse JSON (needs T2)                802 →  1103 ms  DONE      thread=main
+    T5 Resize image (needs T1)             1202 →  1709 ms  DONE      thread=main
+    T7 Build screen (needs T3,T5,T6)       1709 →  1910 ms  DONE      thread=main
+MODE TIMEOUT | total=904ms | sum=3600ms | speedup=3.98 | heartbeat=9/9 | uiResponsive=true | timed out after 900 ms: 2 of 4 tasks finished
+    T4 Compress logs                          2 →   602 ms  DONE      thread=main
+    T2 Fetch profile JSON                     2 →   802 ms  DONE      thread=main
+    T1 Download image                         2 →   903 ms  CANCELLED thread=main
+    T3 Query database                         2 →   903 ms  CANCELLED thread=main
+MODE FAILURE | total=504ms | sum=3600ms | speedup=7.14 | heartbeat=5/5 | uiResponsive=true | caught: Query database failed; siblings cancelled: 3
+    T1 Download image                         2 →   504 ms  CANCELLED thread=main
+    T3 Query database                         3 →   503 ms  FAILED    thread=main
+    T2 Fetch profile JSON                     3 →   504 ms  CANCELLED thread=main
+    T4 Compress logs                          3 →   504 ms  CANCELLED thread=main
+MODE RACE | total=39ms | sum=0ms | speedup=0.00 | heartbeat=0/0 | uiResponsive=true | expected 800000 | unsynchronized = 483746 (lost 316254) | synchronized = 800000
+    U1 Unsynchronized worker 1                1 →     5 ms  DONE      thread=DefaultDispatcher-worker-2
+    U4 Unsynchronized worker 4                1 →     5 ms  DONE      thread=DefaultDispatcher-worker-1
+    U3 Unsynchronized worker 3                5 →     9 ms  DONE      thread=DefaultDispatcher-worker-2
+    U2 Unsynchronized worker 2                5 →     9 ms  DONE      thread=DefaultDispatcher-worker-1
+    S4 Synchronized worker 4 (lock)          10 →    27 ms  DONE      thread=DefaultDispatcher-worker-5
+    S1 Synchronized worker 1 (lock)          10 →    36 ms  DONE      thread=DefaultDispatcher-worker-2
+    S2 Synchronized worker 2 (lock)          27 →    30 ms  DONE      thread=DefaultDispatcher-worker-5
+    S3 Synchronized worker 3 (lock)          30 →    38 ms  DONE      thread=DefaultDispatcher-worker-5

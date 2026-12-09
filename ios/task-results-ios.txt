@@ -1,0 +1,47 @@
+MODE SYNC_MAIN | total=3609ms | sum=3600ms | speedup=1.00 | 
+    T1 Download image                         0 →  1202 ms  DONE      thread=main
+    T2 Fetch profile JSON                  1202 →  2004 ms  DONE      thread=main
+    T3 Query database                      2005 →  3007 ms  DONE      thread=main
+    T4 Compress logs                       3007 →  3609 ms  DONE      thread=main
+MODE SYNC_BACKGROUND | total=3632ms | sum=3600ms | speedup=0.99 | 
+    T1 Download image                         0 →  1203 ms  DONE      thread=thread-6151
+    T2 Fetch profile JSON                  1203 →  2012 ms  DONE      thread=thread-6151
+    T3 Query database                      2012 →  3022 ms  DONE      thread=thread-6151
+    T4 Compress logs                       3022 →  3632 ms  DONE      thread=thread-6151
+MODE ASYNC_THREADS | total=1201ms | sum=3600ms | speedup=3.00 | threads used: 4
+    T4 Compress logs                          0 →   610 ms  DONE      thread=thread-24867
+    T2 Fetch profile JSON                     0 →   810 ms  DONE      thread=thread-6151
+    T3 Query database                         0 →  1010 ms  DONE      thread=thread-17155
+    T1 Download image                         0 →  1201 ms  DONE      thread=thread-3331
+MODE ASYNC_AWAIT | total=1209ms | sum=3600ms | speedup=2.98 | threads used: 1
+    T4 Compress logs                          1 →   604 ms  DONE      thread=main
+    T2 Fetch profile JSON                     1 →   837 ms  DONE      thread=main
+    T3 Query database                         1 →  1071 ms  DONE      thread=main
+    T1 Download image                         1 →  1208 ms  DONE      thread=main
+MODE DEPENDENCIES | total=1968ms | sum=4600ms | speedup=2.34 | critical path T1→T5→T7 = 1900 ms
+    T2 Fetch profile JSON                     0 →   823 ms  DONE      thread=main
+    T1 Download image                         0 →  1227 ms  DONE      thread=main
+    T4 Compress logs                          1 →   622 ms  DONE      thread=main
+    T3 Query database                         1 →  1010 ms  DONE      thread=main
+    T6 Parse JSON (needs T2)                823 →  1127 ms  DONE      thread=main
+    T5 Resize image (needs T1)             1227 →  1767 ms  DONE      thread=main
+    T7 Build screen (needs T3,T5,T6)       1767 →  1968 ms  DONE      thread=main
+MODE TIMEOUT | total=951ms | sum=3600ms | speedup=3.79 | timed out after 900 ms: 2 of 4 tasks finished
+    T4 Compress logs                          1 →   633 ms  DONE      thread=main
+    T2 Fetch profile JSON                     1 →   839 ms  DONE      thread=main
+    T1 Download image                         1 →   950 ms  CANCELLED thread=main
+    T3 Query database                         1 →   951 ms  CANCELLED thread=main
+MODE FAILURE | total=526ms | sum=3600ms | speedup=6.84 | caught: Query database failed; siblings cancelled: 3
+    T3 Query database                         0 →   523 ms  FAILED    thread=main
+    T1 Download image                         0 →   525 ms  CANCELLED thread=main
+    T4 Compress logs                          0 →   525 ms  CANCELLED thread=main
+    T2 Fetch profile JSON                     0 →   525 ms  CANCELLED thread=main
+MODE RACE | total=243ms | sum=0ms | speedup=0.00 | expected 200000 | unsynchronized = 161341 (lost 38659) | synchronized = 200000
+    U2 Unsynchronized worker 2                0 →     9 ms  DONE      thread=thread-6151
+    U3 Unsynchronized worker 3                0 →    13 ms  DONE      thread=thread-24867
+    U1 Unsynchronized worker 1                0 →    19 ms  DONE      thread=thread-12547
+    U4 Unsynchronized worker 4                9 →    16 ms  DONE      thread=thread-6151
+    S4 Synchronized worker 4 (actor)         19 →   242 ms  DONE      thread=thread-12547
+    S1 Synchronized worker 1 (actor)         19 →   242 ms  DONE      thread=thread-12547
+    S2 Synchronized worker 2 (actor)         19 →   243 ms  DONE      thread=thread-6151
+    S3 Synchronized worker 3 (actor)         19 →   243 ms  DONE      thread=thread-6151

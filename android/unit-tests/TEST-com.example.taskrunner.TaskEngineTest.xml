@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskrunner.TaskEngineTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T07:31:16" hostname="runnervm5g69j" time="13.035">
+  <properties/>
+  <testcase name="race_synchronizedCounterIsExact" classname="com.example.taskrunner.TaskEngineTest" time="0.096"/>
+  <testcase name="timeout_cancelsUnfinishedTasks" classname="com.example.taskrunner.TaskEngineTest" time="0.918"/>
+  <testcase name="failure_cancelsSiblings" classname="com.example.taskrunner.TaskEngineTest" time="0.506"/>
+  <testcase name="asyncThreads_runInParallel_onSeveralThreads" classname="com.example.taskrunner.TaskEngineTest" time="1.204"/>
+  <testcase name="asyncCoroutines_areConcurrent_onOneThread" classname="com.example.taskrunner.TaskEngineTest" time="1.203"/>
+  <testcase name="synchronous_takesTheSumOfAllTasks_andRunsInOrder" classname="com.example.taskrunner.TaskEngineTest" time="3.602"/>
+  <testcase name="synchronousOnBackground_isStillSequential" classname="com.example.taskrunner.TaskEngineTest" time="3.602"/>
+  <testcase name="dependencies_followTheGraph_andTakeTheCriticalPath" classname="com.example.taskrunner.TaskEngineTest" time="1.903"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
