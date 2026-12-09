@@ -1,0 +1,59 @@
+# XcodeGen spec: `xcodegen generate` creates TaskRunner.xcodeproj from this file.
+name: TaskRunner
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  TaskRunner:
+    type: application
+    platform: iOS
+    sources: [TaskRunner]
+    info:
+      path: TaskRunner/Info.plist
+      properties:
+        CFBundleDisplayName: Task Runner
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.TaskRunner
+        TARGETED_DEVICE_FAMILY: "1"
+  TaskRunnerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TaskRunnerTests]
+    dependencies:
+      - target: TaskRunner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.TaskRunnerTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TaskRunner.app/TaskRunner"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  TaskRunnerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TaskRunnerUITests]
+    dependencies:
+      - target: TaskRunner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.TaskRunnerUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TaskRunner
+schemes:
+  TaskRunner:
+    build:
+      targets:
+        TaskRunner: all
+        TaskRunnerTests: [test]
+        TaskRunnerUITests: [test]
+    test:
+      targets: [TaskRunnerTests, TaskRunnerUITests]
