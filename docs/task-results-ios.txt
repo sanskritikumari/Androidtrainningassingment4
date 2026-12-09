@@ -1,0 +1,47 @@
+MODE SYNC_MAIN | total=3606ms | sum=3600ms | speedup=1.00 | 
+    T1 Download image                         0 →  1200 ms  DONE      thread=main
+    T2 Fetch profile JSON                  1201 →  2003 ms  DONE      thread=main
+    T3 Query database                      2003 →  3004 ms  DONE      thread=main
+    T4 Compress logs                       3004 →  3606 ms  DONE      thread=main
+MODE SYNC_BACKGROUND | total=3618ms | sum=3600ms | speedup=1.00 | 
+    T1 Download image                         0 →  1205 ms  DONE      thread=thread-12547
+    T2 Fetch profile JSON                  1205 →  2007 ms  DONE      thread=thread-12547
+    T3 Query database                      2007 →  3012 ms  DONE      thread=thread-12547
+    T4 Compress logs                       3012 →  3618 ms  DONE      thread=thread-12547
+MODE ASYNC_THREADS | total=1211ms | sum=3600ms | speedup=2.97 | threads used: 4
+    T4 Compress logs                          1 →   611 ms  DONE      thread=thread-13327
+    T2 Fetch profile JSON                     1 →   809 ms  DONE      thread=thread-17155
+    T3 Query database                         1 →  1011 ms  DONE      thread=thread-20739
+    T1 Download image                         1 →  1211 ms  DONE      thread=thread-12547
+MODE ASYNC_AWAIT | total=1245ms | sum=3600ms | speedup=2.89 | threads used: 1
+    T4 Compress logs                          1 →   637 ms  DONE      thread=main
+    T2 Fetch profile JSON                     1 →   835 ms  DONE      thread=main
+    T3 Query database                         1 →  1027 ms  DONE      thread=main
+    T1 Download image                         1 →  1244 ms  DONE      thread=main
+MODE DEPENDENCIES | total=1926ms | sum=4600ms | speedup=2.39 | critical path T1→T5→T7 = 1900 ms
+    T4 Compress logs                          1 →   607 ms  DONE      thread=main
+    T2 Fetch profile JSON                     1 →   828 ms  DONE      thread=main
+    T3 Query database                         1 →  1028 ms  DONE      thread=main
+    T1 Download image                         1 →  1207 ms  DONE      thread=main
+    T6 Parse JSON (needs T2)                828 →  1138 ms  DONE      thread=main
+    T5 Resize image (needs T1)             1207 →  1725 ms  DONE      thread=main
+    T7 Build screen (needs T3,T5,T6)       1725 →  1926 ms  DONE      thread=main
+MODE TIMEOUT | total=953ms | sum=3600ms | speedup=3.78 | timed out after 900 ms: 2 of 4 tasks finished
+    T4 Compress logs                          3 →   606 ms  DONE      thread=main
+    T2 Fetch profile JSON                     3 →   805 ms  DONE      thread=main
+    T1 Download image                         3 →   951 ms  CANCELLED thread=main
+    T3 Query database                         3 →   952 ms  CANCELLED thread=main
+MODE FAILURE | total=526ms | sum=3600ms | speedup=6.84 | caught: Query database failed; siblings cancelled: 3
+    T3 Query database                         0 →   520 ms  FAILED    thread=main
+    T2 Fetch profile JSON                     0 →   523 ms  CANCELLED thread=main
+    T4 Compress logs                          0 →   523 ms  CANCELLED thread=main
+    T1 Download image                         0 →   523 ms  CANCELLED thread=main
+MODE RACE | total=348ms | sum=0ms | speedup=0.00 | expected 200000 | unsynchronized = 155668 (lost 44332) | synchronized = 200000
+    U1 Unsynchronized worker 1                0 →    13 ms  DONE      thread=thread-19207
+    U2 Unsynchronized worker 2                0 →    14 ms  DONE      thread=thread-12547
+    U3 Unsynchronized worker 3                1 →    15 ms  DONE      thread=thread-17155
+    U4 Unsynchronized worker 4               13 →    23 ms  DONE      thread=thread-19207
+    S1 Synchronized worker 1 (actor)         25 →   348 ms  DONE      thread=thread-19207
+    S3 Synchronized worker 3 (actor)         25 →   348 ms  DONE      thread=thread-17155
+    S2 Synchronized worker 2 (actor)         25 →   348 ms  DONE      thread=thread-17155
+    S4 Synchronized worker 4 (actor)         25 →   348 ms  DONE      thread=thread-19207

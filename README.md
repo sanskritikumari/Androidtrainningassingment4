@@ -31,3 +31,19 @@ and `./gradlew connectedDebugAndroidTest` (UI test, needs an emulator).
 
 Every push runs all tests on an Android emulator and an iPhone simulator in GitHub Actions.
 Measurements and screenshots are published to the [`results` branch](../../tree/results).
+
+## Screenshots: timelines from the CI runs
+
+**Android emulator**
+
+| 1. Sync on main (UI frozen) | 3. Parallel threads | 4. Coroutines, one thread | 5. Dependencies |
+|---|---|---|---|
+| ![](docs/screenshots/android/01_sync_main.png) | ![](docs/screenshots/android/03_async_threads.png) | ![](docs/screenshots/android/04_async_coroutines.png) | ![](docs/screenshots/android/05_dependencies.png) |
+| **6. Timeout** | **7. Failure** | **8. Race vs lock** | **2. Sync on background** |
+| ![](docs/screenshots/android/06_timeout.png) | ![](docs/screenshots/android/07_failure.png) | ![](docs/screenshots/android/08_race.png) | ![](docs/screenshots/android/02_sync_background.png) |
+
+**iPhone simulator**
+
+| 1. Sync on main | 4. async/await on MainActor | 5. Dependencies | 8. Race vs actor |
+|---|---|---|---|
+| ![](docs/screenshots/ios/01_sync_main.png) | ![](docs/screenshots/ios/04_async_await.png) | ![](docs/screenshots/ios/05_dependencies.png) | ![](docs/screenshots/ios/08_race.png) |
