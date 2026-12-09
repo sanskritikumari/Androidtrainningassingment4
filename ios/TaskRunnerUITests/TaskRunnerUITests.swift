@@ -77,6 +77,6 @@ final class TaskRunnerUITests: XCTestCase {
         XCTAssertEqual(failure["cancelled"], "3")
 
         _ = run("RACE", index: 8)
-        XCTAssertTrue(app.staticTexts["summary"].label.contains("synchronized = 200000"))
+        XCTAssertTrue(app.staticTexts["summary"].label.contains("| synchronized = 200000"))
     }
 }

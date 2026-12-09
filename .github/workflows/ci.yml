@@ -105,7 +105,8 @@ jobs:
             -scheme TaskRunner \
             -destination "id=$SIM_UDID" \
             -resultBundlePath "$GITHUB_WORKSPACE/results/ios/TaskRunner.xcresult" \
-            | tail -n 80
+            | tee "$RUNNER_TEMP/xcodebuild.log" \
+            | grep -E "Test Case|error:|Executed|TEST (SUCCEEDED|FAILED)|\*\* BUILD"
 
       - name: Collect results
         if: always()

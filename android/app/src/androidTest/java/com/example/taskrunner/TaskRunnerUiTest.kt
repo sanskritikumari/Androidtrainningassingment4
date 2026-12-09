@@ -83,7 +83,7 @@ class TaskRunnerUiTest {
             assertEquals(3, failure.result.records.count { it.status == TaskStatus.CANCELLED })
 
             runMode(RunMode.RACE)
-            val race = requireNotNull(Regex("synchronized = (\\d+)").find(ResultStore.runs.last().result.note))
+            val race = requireNotNull(Regex("\\| synchronized = (\\d+)").find(ResultStore.runs.last().result.note))
             assertEquals((TaskEngine.RACE_WORKERS * TaskEngine.RACE_INCREMENTS).toString(), race.groupValues[1])
 
             // ---- write every measurement for the report ----

@@ -268,7 +268,10 @@ final class TaskEngine: @unchecked Sendable {
         do {
             try await withThrowingTaskGroup(of: Void.self) { group in
                 for spec in specs { group.addTask { @MainActor in try await self.suspendingWork(spec, rec) } }
-                try await group.waitForAll()
+                // NOT group.waitForAll(): it waits for EVERY child and only then rethrows, without
+                // cancelling the siblings. Iterating rethrows at the FIRST failure; leaving the body
+                // with an error makes the group cancel (and await) the remaining children.
+                for try await _ in group {}
             }
         } catch {
             message = error.localizedDescription

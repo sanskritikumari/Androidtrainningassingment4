@@ -97,6 +97,6 @@ final class TaskEngineTests: XCTestCase {
         let r = await engine.runRace()
         save(r)
         let expected = TaskEngine.raceWorkers * TaskEngine.raceIncrements
-        XCTAssertTrue(r.note.contains("synchronized = \(expected)"), r.note)
+        XCTAssertTrue(r.note.contains("| synchronized = \(expected)"), r.note)
     }
 }
